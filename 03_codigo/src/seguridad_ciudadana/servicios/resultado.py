@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -155,6 +156,9 @@ def actualizar_tests(cfg: Config, total: int, pasados: int, fallidos: int) -> No
     """Llamado desde conftest al terminar pytest: guarda el resumen y lo refleja en resultado_fase3.json."""
     rep = cfg.rutas.reportes
     rep.mkdir(parents=True, exist_ok=True)
+    actual = {"total": total, "pasados": pasados, "fallidos": fallidos}
+    if (rep / ARCHIVO_TESTS).exists() and leer_resumen_tests(cfg) == actual:
+        return  # mismo resultado: no se reescribe (evita cambios en git solo por la fecha)
     resumen = {"total": total, "pasados": pasados, "fallidos": fallidos,
                "fecha": datetime.now().astimezone().isoformat(timespec="seconds")}  # fmt: skip
     (rep / ARCHIVO_TESTS).write_text(json.dumps(resumen, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -163,3 +167,11 @@ def actualizar_tests(cfg: Config, total: int, pasados: int, fallidos: int) -> No
         datos = json.loads(ruta.read_text(encoding="utf-8"))
         datos["tests"] = {"total": total, "pasados": pasados, "fallidos": fallidos}
         ruta.write_text(json.dumps(datos, ensure_ascii=False, indent=2), encoding="utf-8")
+    informe = rep / "resultados_finales.md"
+    if informe.exists():
+        texto = re.sub(
+            r"Pruebas automáticas: \d+ de \d+ pasan\.",
+            f"Pruebas automáticas: {pasados} de {total} pasan.",
+            informe.read_text(encoding="utf-8"),
+        )
+        informe.write_text(texto, encoding="utf-8")

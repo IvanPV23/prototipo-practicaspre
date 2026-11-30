@@ -19,7 +19,8 @@ AYUDA = {
     "entrenar": "línea base, regresión logística, Random Forest y Gradient Boosting; evalúa y registra",
     "predecir": "predicciones del modelo vigente (fechas de prueba y fecha operativa)",
     "priorizar": "calcula R, G, F y P con los pesos por defecto",
-    "todo": "ejecuta todos los pasos en orden (idempotente) y escribe reportes/resultado_fase3.json",
+    "todo": "ejecuta todos los pasos en orden (idempotente) y escribe resultado_fase3.json y resultados_finales.md",
+    "informe": "regenera reportes/resultados_finales.md a partir de los reportes existentes (sin reentrenar)",
 }
 
 
@@ -29,7 +30,7 @@ def main(argv: list[str] | None = None) -> int:
     comun.add_argument("-v", "--verbose", action="store_true", help="más detalle en el log")
     parser = argparse.ArgumentParser(prog="python -m seguridad_ciudadana", description=__doc__)
     sub = parser.add_subparsers(dest="comando", required=True, metavar="comando")
-    for comando in [*PASOS, "todo"]:
+    for comando in [*PASOS, "todo", "informe"]:
         sub.add_parser(comando, help=AYUDA[comando], parents=[comun])
     args = parser.parse_args(argv)
     configurar_logging(logging.DEBUG if args.verbose else logging.INFO)

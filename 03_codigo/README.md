@@ -47,19 +47,22 @@ Para detener la app, use `Ctrl + C` en la terminal.
 | `python -m seguridad_ciudadana entrenar` | Persistencia, regresión logística, Random Forest y Gradient Boosting; selección por validación, evaluación única en prueba y registro |
 | `python -m seguridad_ciudadana predecir` | Predicciones del modelo vigente para las fechas de prueba (demostración) y la fecha operativa (9 jun) |
 | `python -m seguridad_ciudadana priorizar` | R, G, F y P con los pesos por defecto |
-| `python -m seguridad_ciudadana todo` | Todo lo anterior en orden (idempotente) + `reportes/resultado_fase3.json` |
+| `python -m seguridad_ciudadana todo` | Todo lo anterior en orden (idempotente) + `reportes/resultado_fase3.json` y `reportes/resultados_finales.md` |
+| `python -m seguridad_ciudadana informe` | Solo regenera `reportes/resultados_finales.md` a partir de los reportes existentes (sin reentrenar) |
 
 Opciones: `--config RUTA` (otra configuración) y `-v` (log detallado).
 
 ### Tests y calidad
 
 ```powershell
-..\.venv\Scripts\python -m pytest        # 66 tests: esquema, ingesta, no fuga, partición, tabla, priorización,
-                                          # recursos, reproducibilidad, servicios, modelos y humo de las 7 páginas
+..\.venv\Scripts\python -m pytest        # 75 tests: esquema, ingesta, no fuga, partición, tabla, priorización,
+                                          # recursos, reproducibilidad, servicios, modelos, informe y las 7 páginas
 ..\.venv\Scripts\python -m ruff check .
 ```
 
 ## Resultados
+
+**Para el informe final:** [`reportes/resultados_finales.md`](reportes/resultados_finales.md) reúne todas las tablas (datos, comparación de modelos, estabilidad por día y turno, matriz de confusión, calibración, hipótesis, importancia de variables, ranking de ejemplo y limitaciones). Lo genera el pipeline, así que siempre coincide con los reportes. Las capturas de la app están en `reportes/capturas_app/`.
 
 Partición temporal: entrenamiento 22–31 may, validación 1–4 jun, prueba 5–8 jun. El 9 y el 10 de junio están incompletos en la fuente y no se usan. Los modelos de ML se calibran con validación (v1.1.0, ADR 0007) y el modelo se elige por Macro F1 en validación.
 
@@ -75,6 +78,7 @@ Partición temporal: entrenamiento 22–31 may, validación 1–4 jun, prueba 5�
 - **Calibración (v1.1.0):** sin calibrar, la regresión logística marcaba Alto en el 34,3 % de prueba, con un Macro F1 de 0,418. Calibrada marca un 22,5 % y obtiene 0,435, y sus probabilidades coinciden con las frecuencias observadas. La prueba ya se había leído una vez con v1.0.0, así que estas cifras son una segunda lectura (ver `docs/adr/0007-calibracion-posterior.md`).
 - **H1 (ensamble > regresión logística y > persistencia en prueba): se sostiene, débilmente.** Random Forest obtiene 0,448, frente a 0,435 y 0,432, pero los intervalos se solapan y la prueba son 4 días.
 - **HE1 (historial más importante que calendario): se sostiene.** Al permutar el bloque de historial, el Macro F1 en validación cae 0,142, frente a 0,044 del calendario. Ocurre lo mismo en los tres modelos.
+- **HE2 (concentración espacial): se sostiene** (análisis de la Fase 2). El 14,0 % de las celdas acumula el 50 % de los registros (Gini 0,63), y el resultado se mantiene con otros tamaños de celda y entre periodos.
 - La reconstrucción coincide exactamente con la Fase 2: 2 580 incidencias limpias, 86 microzonas, 4 644 filas, la misma distribución de clases y persistencia con Macro F1 0,439 en validación.
 
 ## Estructura
@@ -89,7 +93,8 @@ Partición temporal: entrenamiento 22–31 may, validación 1–4 jun, prueba 5�
 ├── .streamlit/config.toml    # tema con los tokens del design system
 ├── data/                     # seguridad.db (se genera)
 ├── modelos/                  # artefactos .joblib versionados (se generan)
-├── reportes/                 # métricas JSON, figuras PNG, resultado_fase3.json
+├── reportes/                 # métricas JSON, figuras PNG, resultado_fase3.json,
+│                             #   resultados_finales.md y capturas_app/
 ├── tests/                    # pytest
 └── docs/                     # arquitectura, modelo de datos, pipeline ML, model card, data card,
                               #   guía de desarrollo y ADRs

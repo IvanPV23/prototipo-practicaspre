@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generado": "2026-10-31T09:10:10-05:00",
+  "generado": "2026-11-30T03:21:58-05:00",
   "modelos": [
     {
       "nombre": "persistencia",
@@ -135,8 +135,8 @@
     ]
   },
   "tests": {
-    "total": 72,
-    "pasados": 72,
+    "total": 75,
+    "pasados": 75,
     "fallidos": 0
   },
   "comandos": {

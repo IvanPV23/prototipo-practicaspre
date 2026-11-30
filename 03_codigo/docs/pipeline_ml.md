@@ -63,7 +63,7 @@ Ver el ADR 0004. En resumen: R es la estimación hacia adelante y lo nuevo que a
 
 ## 7. Resultado
 
-`todo` termina escribiendo `reportes/resultado_fase3.json` (contrato §4). La corrida completa de `pytest` actualiza su bloque `tests`.
+`todo` termina escribiendo `reportes/resultado_fase3.json` (contrato §4) y `reportes/resultados_finales.md` (resumen para el informe final, también con `python -m seguridad_ciudadana informe`). La corrida completa de `pytest` actualiza el bloque `tests` de ambos.
 
 ## Garantías
 

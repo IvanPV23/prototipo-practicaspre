@@ -47,12 +47,19 @@ def cfg_tmp(cfg, tmp_path_factory):
 
 def pytest_terminal_summary(terminalreporter, exitstatus, config):  # noqa: ARG001
     """Solo una corrida completa (sin argumentos ni filtros) actualiza el resultado de la Fase 3."""
-    if config.args_source != pytest.Config.ArgsSource.TESTPATHS or config.getoption("keyword"):
+    if (
+        config.args_source != pytest.Config.ArgsSource.TESTPATHS
+        or config.getoption("keyword")
+        or config.getoption("markexpr")
+        or config.getoption("collectonly")
+    ):
         return
     stats = terminalreporter.stats
     pasados = len(stats.get("passed", []))
     fallidos = len(stats.get("failed", [])) + len(stats.get("error", []))
     total = pasados + fallidos + len(stats.get("skipped", []))
+    if total == 0:  # p. ej. corrida interrumpida antes de ejecutar pruebas
+        return
     from seguridad_ciudadana.servicios.resultado import actualizar_tests
 
     actualizar_tests(cargar_config(RAIZ_CODIGO / "config" / "config.yaml"), total, pasados, fallidos)

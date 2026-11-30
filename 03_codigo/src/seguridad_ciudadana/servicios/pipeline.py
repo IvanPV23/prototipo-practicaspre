@@ -492,18 +492,30 @@ PASOS: dict[str, Callable[[Config], dict]] = {
 }
 
 
+def paso_informe(cfg: Config) -> dict:
+    """Escribe reportes/resultados_finales.md con los reportes ya generados (no reentrena)."""
+    from .informe import generar_informe
+
+    ruta = generar_informe(cfg)
+    LOG.info("Informe de resultados: %s", ruta)
+    return {"archivo": _relativa(cfg, ruta)}
+
+
 def ejecutar(cfg: Config, comando: str) -> dict:
     if comando == "todo":
         return todo(cfg)
+    if comando == "informe":
+        return paso_informe(cfg)
     if comando not in PASOS:
-        raise ErrorPipeline(f"Comando desconocido '{comando}'. Opciones: {', '.join([*PASOS, 'todo'])}")
+        raise ErrorPipeline(f"Comando desconocido '{comando}'. Opciones: {', '.join([*PASOS, 'todo', 'informe'])}")
     return _registrar(cfg, comando, PASOS[comando])
 
 
 def todo(cfg: Config) -> dict:
-    """Pipeline completo en orden; al final escribe reportes/resultado_fase3.json."""
+    """Pipeline completo en orden; al final escribe resultado_fase3.json y resultados_finales.md."""
     resumen = {nombre: _registrar(cfg, nombre, paso) for nombre, paso in PASOS.items()}
     from .resultado import escribir_resultado
 
     escribir_resultado(cfg)
+    resumen["informe"] = paso_informe(cfg)
     return resumen
