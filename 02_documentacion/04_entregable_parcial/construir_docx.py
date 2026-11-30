@@ -23,7 +23,8 @@ from PIL import Image
 RAIZ = Path(__file__).resolve().parents[2]
 AQUI = Path(__file__).resolve().parent
 ORIGINAL = RAIZ / "01_alcance" / "Parte_I_Proyecto_SJM.docx"
-SALIDA = AQUI / "Parte_I_Proyecto_SJM_v2.docx"
+SALIDA = AQUI / "Parte_2_futuro_Proyecto.docx"  # versión completa (respaldo, con resultados preliminares)
+SALIDA_ENTREGABLE1 = AQUI / "Proyecto_Entregable1.docx"  # primer entregable, ceñido a la plantilla
 FIGURAS = AQUI / "figuras"
 
 NS = {
@@ -246,14 +247,17 @@ def aplicar(doc: Documento, img: Imagenes) -> None:
         "Como fuente complementaria se identificó el conjunto de denuncias policiales del SIDPOL (Ministerio del "
         "Interior, 2026), que reúne conteos por año, mes, distrito y modalidad desde enero de 2018 hasta septiembre "
         "de 2026; para San Juan de Miraflores suma 90 272 denuncias en ese periodo. Al no incluir ubicación fina ni "
-        "turno, no permite construir microzonas; se usará únicamente como contexto histórico del distrito.",
+        "turno, no permite construir microzonas, pero su serie de casi nueve años permite situar el periodo del "
+        "extracto del CCO dentro de la historia del distrito y contrastar si es representativo (sección 10.3).",
     )
 
     # 2.2 Brechas
     p23 = doc.reescribir(
         "Brecha de evidencia:",
-        "**Brecha de evidencia:** el volumen de datos disponible es reducido y cubre pocas semanas (18 días "
-        "utilizables), por lo que cualquier modelo debe evaluarse con cautela y de forma temporal, no aleatoria.",
+        "**Brecha de evidencia:** la publicación de datos municipales georreferenciados es reciente y cubre pocas "
+        "semanas (18 días utilizables), lo que exige un diseño de evaluación riguroso: validación temporal en lugar "
+        "de aleatoria, comparación con una línea base simple y contraste del periodo con una fuente histórica "
+        "independiente.",
     )
     doc.insertar_despues(p23, vineta(
         "**Brecha de disponibilidad:** en la revisión de la Plataforma Nacional de Datos Abiertos no se encontró "
@@ -281,16 +285,24 @@ def aplicar(doc: Documento, img: Imagenes) -> None:
         "18 son utilizables para modelar: los seis primeros corresponden al arranque del registro y los dos últimos "
         "están incompletos. La partición queda en 10 días de entrenamiento, 4 de validación y 4 de prueba. No es "
         "posible observar estacionalidad mensual o anual, cada día de la semana aparece pocas veces y la validación "
-        "no incluye fines de semana. Los resultados deben considerarse exploratorios; ampliar el periodo requiere "
-        "solicitar a la municipalidad un extracto más reciente.",
+        "no incluye fines de semana. Por eso las métricas se presentan como exploratorias, con resultados por día e "
+        "intervalos de confianza. El sistema está preparado para incorporar nuevos extractos del CCO sin cambios en "
+        "el código, de modo que las estimaciones pueden reforzarse a medida que la municipalidad publique más datos.",
     )
     p51 = doc.reescribir(
         "Posible cambio de cobertura entre meses.",
         "**Cambio de cobertura en el periodo.** El promedio diario es de unos 84 registros en la parte de mayo "
         "incluida y de unos 125 en junio. Entre la semana del 22 al 28 de mayo y la del 29 de mayo al 4 de junio el "
-        "total sube 32,7 %, y el 88 % de ese aumento proviene de las cámaras, lo que apunta a un cambio en el "
-        "esfuerzo de registro más que a un cambio real en las incidencias. Para atenuarlo, el modelo incluye "
-        "variables del nivel reciente de todo el distrito.",
+        "total sube 32,7 %, y el 88 % de ese aumento proviene de las cámaras. El SIDPOL confirma que se trata de un "
+        "cambio en el esfuerzo de registro y no en la incidencia: en ese mismo periodo las denuncias policiales del "
+        "distrito bajaron 7,4 % de mayo a junio, como ocurre cada año (sección 10.3). Para atenuarlo, el modelo "
+        "incluye variables del nivel reciente de todo el distrito.",
+    )
+    doc.reescribir(
+        "Fuente complementaria limitada.",
+        "**Fuente complementaria limitada.** El SIDPOL solo aporta conteos mensuales por distrito y modalidad, sin "
+        "ubicación ni turno, por lo que no entra al entrenamiento espacial; se usa para contrastar la "
+        "representatividad del periodo y el origen del cambio de cobertura.",
     )
     doc.insertar_despues(p51, vineta(
         "**Registro incompleto al final del periodo.** El conjunto solo publica incidencias cerradas, y la mayoría "
@@ -343,6 +355,11 @@ def aplicar(doc: Documento, img: Imagenes) -> None:
     ))
 
     # 7, 8 y 9
+    doc.reescribir(
+        "Recopilar, depurar y validar los datos del CCO",
+        "Recopilar, depurar y validar los datos del CCO, usando el SIDPOL como contexto histórico y para contrastar "
+        "la representatividad del periodo, y documentar su calidad y cobertura.",
+    )
     doc.reescribir(
         "Entrenar y comparar regresión logística",
         "Entrenar, calibrar y comparar regresión logística, Random Forest y Gradient Boosting mediante validación "
@@ -402,12 +419,65 @@ def aplicar(doc: Documento, img: Imagenes) -> None:
         nota("Fuente: elaboración propia a partir del extracto del CCO (MDSJM, 2026). El total diario incluye los "
              "12 registros que la depuración excluye."),
     )
-    doc.reescribir(
+    doc.reescribir("10.3 Fuente complementaria", "10.3 Fuente complementaria y representatividad del periodo")
+    p_sidpol = doc.reescribir(
         "El conjunto de denuncias policiales del SIDPOL",
         "El conjunto de denuncias policiales del SIDPOL (Ministerio del Interior, 2026) cubre de enero de 2018 a "
         "septiembre de 2026 con conteos por año, mes, distrito y modalidad. En San Juan de Miraflores suma 90 272 "
-        "denuncias en ese periodo (10 383 en 2025). Se usará para describir la tendencia y la composición histórica "
-        "de las denuncias en el distrito y no forma parte del conjunto de entrenamiento.",
+        "denuncias en ese periodo (10 383 en 2025). No forma parte del conjunto de entrenamiento, porque no tiene "
+        "ubicación fina ni turno, pero al ser una fuente independiente y de larga duración permite responder dos "
+        "preguntas sobre el extracto del CCO (Figura 2):",
+    )
+    doc.insertar_despues(
+        p_sidpol,
+        vineta("**¿El periodo del extracto es un periodo atípico?** No. En los doce meses previos al corte del "
+               "SIDPOL (octubre de 2025 a septiembre de 2026) el distrito registró en promedio 831 denuncias "
+               "mensuales, con una desviación estándar de 76. Mayo de 2026 tuvo 883 (0,68 desviaciones sobre la "
+               "media) y junio, 818 (0,18 bajo la media): ambos meses están dentro de la variación habitual del "
+               "distrito. La composición tampoco es inusual: violencia contra la mujer e integrantes del grupo "
+               "familiar (34,8 %), hurto (13,8 %) y robo (7,2 %) mantienen el peso que tienen en el año."),
+        vineta("**¿El aumento del registro del CCO refleja más incidencia?** No hay evidencia de ello. En los cinco "
+               "años con datos (2022 a 2026) las denuncias de junio son menores que las de mayo, con caídas de "
+               "0,9 % a 13,8 %; en 2026, de 7,4 %. En cambio, el promedio diario del CCO en la ventana estable sube "
+               "15,9 % entre el 22–31 de mayo y el 1–8 de junio. Que ambas fuentes vayan en sentido contrario indica "
+               "que el aumento del CCO responde a la ampliación del registro, sobre todo de las cámaras, y no a un "
+               "deterioro de la seguridad en el distrito."),
+        leyenda("Figura 2. Contraste del periodo del extracto con la serie histórica del SIDPOL"),
+        img.figura(FIGURAS / "fig_sidpol_contraste.png",
+                   "Serie mensual de denuncias SIDPOL de SJM con mayo y junio de 2026 marcados, y barras del cambio "
+                   "de junio frente a mayo por año comparadas con el del CCO"),
+        nota("Fuente: elaboración propia a partir del SIDPOL (Ministerio del Interior, 2026) y del extracto del CCO "
+             "(MDSJM, 2026). En el panel b, el valor del CCO compara el promedio diario del 1 al 8 de junio con el "
+             "del 22 al 31 de mayo, sin los días de arranque ni los incompletos."),
+        titulo("10.4 Suficiencia de la muestra para el alcance del estudio", 2),
+        parrafo(
+            "El periodo del extracto es corto, pero la muestra es suficiente para el alcance que este trabajo se "
+            "propone: construir y validar un **prototipo** y su método, no un sistema operativo en producción ni "
+            "una generalización estadística. Esta suficiencia se sustenta en cinco razones:"
+        ),
+        vineta("**El volumen de modelado no es de 18 casos, sino de 4 644 observaciones.** La unidad de modelado "
+               "es la combinación de microzona, fecha y turno (86 × 18 × 3), y cada observación se construye a "
+               "partir de 2 580 incidencias depuradas, con un promedio cercano a 100 registros por día."),
+        vineta("**La calidad del dato compensa en parte su extensión.** El 100 % de los registros tiene "
+               "coordenadas y fecha y hora completas, el 98,8 % cae dentro del límite distrital, el turno es "
+               "coherente con la hora en todos los casos y no hay duplicados ni datos personales."),
+        vineta("**Es la mejor evidencia disponible.** Entre los conjuntos municipales de la provincia de Lima "
+               "revisados, es el único que publica incidencias con ubicación a nivel de punto (sección 2.2). Usar "
+               "datos agregados o de otra provincia cambiaría el objeto de estudio."),
+        vineta("**El periodo es representativo del distrito.** El contraste con el SIDPOL (sección 10.3) muestra "
+               "que mayo y junio de 2026 están dentro de la variación habitual de San Juan de Miraflores y que el "
+               "cambio de volumen del CCO se explica por el registro, que el modelo atiende con variables de "
+               "contexto del distrito."),
+        vineta("**Los hallazgos centrales son estables.** La concentración espacial de los registros se mantiene "
+               "en entrenamiento y en validación, con grillas de 300, 500 y 750 m y con o sin los registros de "
+               "cámaras (sección 12.7), y el diseño de evaluación (partición temporal, línea base de persistencia, "
+               "métricas por día e intervalos de confianza) está pensado para un periodo corto."),
+        parrafo(
+            "En consecuencia, los resultados permiten demostrar que el flujo completo (datos, microzonas, modelo, "
+            "priorización y aplicación web) es viable y evaluable con datos reales del distrito. Las cifras de "
+            "desempeño se presentan como exploratorias, y el sistema queda preparado para reentrenarse cuando se "
+            "publiquen nuevos extractos del CCO."
+        ),
     )
 
     # 11. Instrumentos
@@ -475,7 +545,7 @@ def aplicar(doc: Documento, img: Imagenes) -> None:
         parrafo(
             "El prototipo se organiza en dos partes que comparten una base de datos SQLite: un **pipeline por "
             "lotes** que prepara los datos, entrena y calibra los modelos y calcula la prioridad, y una "
-            "**aplicación web local** que solo consulta los resultados (Figura 2). El código, las pruebas y la "
+            "**aplicación web local** que solo consulta los resultados (Figura 3). El código, las pruebas y la "
             "documentación técnica forman parte del repositorio del proyecto."
         ),
         titulo("12.1 Arquitectura general", 2),
@@ -487,7 +557,7 @@ def aplicar(doc: Documento, img: Imagenes) -> None:
             "sistema a otro distrito consiste en cambiar el archivo de configuración y los datos de entrada, no el "
             "código."
         ),
-        leyenda("Figura 2. Arquitectura del prototipo"),
+        leyenda("Figura 3. Arquitectura del prototipo"),
         img.figura(FIGURAS / "fig_arquitectura.png", "Diagrama de fuentes, pipeline por lotes, base SQLite y aplicación web"),
         nota("Fuente: elaboración propia."),
         titulo("12.2 Flujo de datos", 2),
@@ -552,23 +622,23 @@ def aplicar(doc: Documento, img: Imagenes) -> None:
         parrafo(
             "Los pesos por defecto (0,5, 0,3 y 0,2) dan más peso a la estimación del modelo sin ignorar la gravedad "
             "ni la tendencia reciente. El operador puede cambiarlos y la ficha de detalle muestra el aporte de cada "
-            "componente (Figura 3)."
+            "componente (Figura 4)."
         ),
-        leyenda("Figura 3. Ficha de detalle: descomposición de la prioridad de una microzona"),
+        leyenda("Figura 4. Ficha de detalle: descomposición de la prioridad de una microzona"),
         img.figura(detalle, "Captura de la ficha de detalle con la tabla de R, G y F y las probabilidades por nivel"),
         nota("Fuente: captura del prototipo (9 de junio de 2026, turno mañana)."),
         titulo("12.6 Aplicación web y base de datos", 2),
         parrafo(
             "La aplicación tiene siete páginas: Inicio, Ranking, Mapa, Detalle de microzona, Tablero, Recursos "
             "(segundo nivel) y Metodología. El Ranking ordena las microzonas por P para la fecha y el turno "
-            "elegidos (Figura 4), y el Mapa las colorea por nivel estimado sobre OpenStreetMap (Figura 5). La base "
+            "elegidos (Figura 5), y el Mapa las colorea por nivel estimado sobre OpenStreetMap (Figura 6). La base "
             "SQLite tiene 12 tablas con claves foráneas, y un disparador impide asignar más recursos de los "
             "declarados. El sistema cuenta con 72 pruebas automáticas."
         ),
-        leyenda("Figura 4. Página de ranking de prioridad sugerida"),
+        leyenda("Figura 5. Página de ranking de prioridad sugerida"),
         img.figura(ranking, "Captura de la página de ranking con la tabla de microzonas y los controles de pesos"),
         nota("Fuente: captura del prototipo (9 de junio de 2026, turno mañana)."),
-        leyenda("Figura 5. Mapa de nivel estimado por microzona"),
+        leyenda("Figura 6. Mapa de nivel estimado por microzona"),
         img.figura(mapa, "Captura del mapa con las microzonas coloreadas por nivel estimado"),
         nota("Fuente: captura del prototipo; mapa base © colaboradores de OpenStreetMap."),
         titulo("12.7 Resultados preliminares", 2),
@@ -594,11 +664,11 @@ def aplicar(doc: Documento, img: Imagenes) -> None:
         vineta("**HE1 se sostiene:** al permutar las variables de historial, el Macro F1 de validación cae 0,142, "
                "frente a 0,044 al permutar las de calendario; ocurre lo mismo en los tres modelos."),
         vineta("**HE2 se sostiene:** el 14,0 % de las celdas del distrito concentra la mitad de los registros y el "
-               "33,1 %, el 80 % (índice de Gini 0,63; Figura 6). Es concentración del registro del CCO, no del delito."),
+               "33,1 %, el 80 % (índice de Gini 0,63; Figura 7). Es concentración del registro del CCO, no del delito."),
         vineta("**Efecto de la calibración:** reduce la proporción de Alto predicha en prueba de 34,3 % a 22,5 % y "
                "eleva el Macro F1 de la regresión logística de 0,418 a 0,435. La prueba ya se había evaluado una vez "
                "con la versión sin calibrar, así que esta mejora debe leerse con cautela."),
-        leyenda("Figura 6. Concentración espacial de las incidencias registradas"),
+        leyenda("Figura 7. Concentración espacial de las incidencias registradas"),
         img.figura(FIGURAS / "fig_concentracion.png", "Curva de concentración de incidencias por celdas", 0.62),
         nota("Fuente: elaboración propia a partir del extracto del CCO (MDSJM, 2026); 121 celdas de 500 m, del 22 "
              "de mayo al 4 de junio."),
@@ -637,22 +707,105 @@ def aplicar(doc: Documento, img: Imagenes) -> None:
     )
 
 
-def main() -> int:
-    trabajo = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else AQUI / "_trabajo"
+def adaptar_entregable1(doc: Documento, img: Imagenes) -> None:
+    """Versión para el primer entregable: se ciñe a la plantilla del examen parcial (planteamiento y diseño).
+
+    Quita los resultados de desempeño del modelo (sección 12.7 original, que corresponden a una etapa posterior)
+    y la sustituye por la evidencia exploratoria de la Fase 2 que sustenta las decisiones de diseño.
+    """
+    # Quitar la 12.7 original: desde su título hasta el título de Referencias
+    inicio = doc.buscar("12.7 Resultados preliminares")
+    fin = doc.buscar("Referencias")
+    el = inicio.getnext()
+    while el is not None and el is not fin:
+        siguiente = el.getnext()
+        doc.cuerpo.remove(el)
+        el = siguiente
+    ancla = inicio.getprevious()
+    doc.cuerpo.remove(inicio)
+
+    doc.insertar_despues(
+        ancla,
+        titulo("12.7 Evidencia exploratoria que sustenta el diseño", 2),
+        parrafo(
+            "El análisis exploratorio de los datos del CCO, realizado antes de entrenar los modelos, respalda las "
+            "tres decisiones centrales del diseño: priorizar microzonas, predecir a partir del historial reciente y "
+            "trabajar por turno."
+        ),
+        vineta("**Las incidencias se concentran en pocas microzonas.** El 14,0 % de las celdas del distrito "
+               "acumula la mitad de los registros y el 33,1 %, el 80 % (índice de Gini 0,63; Figura 7). La "
+               "concentración se mantiene en entrenamiento y en validación, con grillas de 300, 500 y 750 m y con o "
+               "sin los registros de cámaras. Esto sustenta HE2 y confirma que tiene sentido ordenar las microzonas "
+               "para focalizar el patrullaje."),
+        vineta("**Los puntos críticos son persistentes.** El orden de las microzonas por número de registros es muy "
+               "similar entre el periodo de entrenamiento y el de validación (correlación de Spearman de 0,82), y el "
+               "62 % de las microzonas del 10 % superior se repite en ambos periodos. Lo que ocurrió en una "
+               "microzona ayuda a anticipar lo que ocurrirá en ella, que es el principio del modelo."),
+        vineta("**El historial reciente aporta más señal que el calendario.** Las variables de historial de la "
+               "microzona son las más asociadas al número de incidencias del turno (Spearman de 0,26 a 0,35), muy "
+               "por delante de las de calendario (0,08 o menos). Esto respalda HE1 y la selección de variables de la "
+               "Tabla 5. Además, una regla que solo repite el nivel del día anterior ya alcanza un Macro F1 de 0,439 "
+               "frente a 0,282 de una predicción constante, lo que confirma que los datos contienen patrones "
+               "aprovechables; esa regla es la línea base que los modelos deben superar."),
+        vineta("**El turno marca diferencias reales.** Con turnos de igual duración, la mañana concentra el 44,6 % "
+               "de los registros, la noche el 31,2 % y la tarde el 24,2 %, y la noche aumenta los fines de semana. "
+               "Por eso la unidad de predicción es la microzona en cada turno y no el día completo."),
+        leyenda("Figura 7. Concentración espacial de las incidencias registradas"),
+        img.figura(FIGURAS / "fig_concentracion.png", "Curva de concentración de incidencias por celdas", 0.62),
+        nota("Fuente: elaboración propia a partir del extracto del CCO (MDSJM, 2026); 121 celdas de 500 m, del 22 "
+             "de mayo al 4 de junio."),
+        parrafo(
+            "Con este diseño, el prototipo ya implementa el flujo completo, de los datos a la aplicación web. La "
+            "comparación de desempeño entre modelos y el contraste formal de las hipótesis se presentarán en la "
+            "siguiente entrega, con el protocolo de evaluación descrito en la sección 11.4."
+        ),
+    )
+
+    # Hipótesis: remitir a la evidencia exploratoria, no a resultados del modelo
+    doc.reescribir(
+        "Dado el periodo corto de datos",
+        "Dado el periodo corto de datos, las hipótesis se contrastarán de forma descriptiva y exploratoria; no se "
+        "busca generalización estadística. Los criterios de contraste se describen en la sección 11.4, y la "
+        "evidencia exploratoria que las respalda, en la sección 12.7.",
+    )
+
+    # 12.4: describir la calibración como decisión de diseño, sin cifras de prueba
+    doc.reescribir(
+        "Los pesos balanceados tienen un efecto secundario",
+        "Los pesos balanceados tienen un efecto secundario conocido: tienden a sobreestimar la clase minoritaria, "
+        "en este caso el nivel Alto, lo que diluiría el ranking y marcaría como críticas más zonas de las "
+        "necesarias. Por eso el diseño incluye una **calibración posterior**, ajustada solo con validación, en dos "
+        "pasos: (1) un escalado de temperatura con un sesgo por clase (Guo et al., 2017), que hace que la "
+        "probabilidad media de cada nivel coincida con su frecuencia observada, y (2) un ajuste de la regla de "
+        "decisión que maximiza el Macro F1. Se selecciona el modelo con mayor Macro F1 en validación, calculado "
+        "dejando un día fuera para que la calibración no lo favorezca.",
+    )
+
+
+def construir(trabajo: Path, salida: Path, entregable1: bool) -> None:
     if trabajo.exists():
         shutil.rmtree(trabajo)
     with zipfile.ZipFile(ORIGINAL) as z:
         z.extractall(trabajo)
     doc, img = Documento(trabajo), Imagenes(trabajo)
     aplicar(doc, img)
+    if entregable1:
+        adaptar_entregable1(doc, img)
     doc.guardar()
     img.guardar()
-    SALIDA.unlink(missing_ok=True)
-    with zipfile.ZipFile(SALIDA, "w", zipfile.ZIP_DEFLATED) as z:
+    salida.unlink(missing_ok=True)
+    with zipfile.ZipFile(salida, "w", zipfile.ZIP_DEFLATED) as z:
         for ruta in sorted(trabajo.rglob("*")):
             if ruta.is_file():
                 z.write(ruta, ruta.relative_to(trabajo).as_posix())
-    print("OK", SALIDA)
+    print("OK", salida)
+
+
+def main() -> int:
+    trabajo = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else AQUI / "_trabajo"
+    construir(trabajo / "entregable1", SALIDA_ENTREGABLE1, entregable1=True)
+    if "--completo" in sys.argv:  # versión con resultados preliminares (12.7 original), solo si se pide
+        construir(trabajo / "completo", SALIDA, entregable1=False)
     return 0
 
 

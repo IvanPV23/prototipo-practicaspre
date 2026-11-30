@@ -166,9 +166,67 @@ def concentracion():
     return mitad
 
 
+def sidpol_representatividad():
+    """Contraste CCO–SIDPOL: (a) mayo y junio de 2026 frente a la variación de los 12 meses previos al corte del
+    SIDPOL; (b) cambio junio/mayo de las denuncias SIDPOL por año frente al del registro del CCO en 2026."""
+    sidpol = pd.read_csv(RAIZ / "02_documentacion/01_recoleccion/datos/procesados/sidpol_sjm_mensual.csv")
+    mensual = sidpol.groupby(["anio", "mes"]).cantidad.sum()
+    mensual.index = pd.PeriodIndex([pd.Period(year=a, month=m, freq="M") for a, m in mensual.index])
+    serie = mensual["2023-01":"2026-09"]
+    ultimos12 = mensual["2025-10":"2026-09"]
+    media, sd = ultimos12.mean(), ultimos12.std()
+
+    limpias = pd.read_csv(RAIZ / "02_documentacion/02_analisis/datos/incidencias_limpias.csv", usecols=["fecha"])
+    dia = limpias.fecha.value_counts()
+    cco_may = dia[(dia.index >= "2026-05-22") & (dia.index <= "2026-05-31")].mean()
+    cco_jun = dia[(dia.index >= "2026-06-01") & (dia.index <= "2026-06-08")].mean()
+    cambio_cco = 100 * (cco_jun / cco_may - 1)
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 3.9), gridspec_kw={"width_ratios": [2.1, 1]})
+    x = np.arange(len(serie))
+    ax1.axhspan(media - sd, media + sd, color=FONDO, zorder=0, label="Media ± 1 desv. est. (oct 2025–sep 2026)")
+    ax1.axhline(media, color=SECUNDARIO, lw=0.9, ls="--", zorder=1)
+    ax1.plot(x, serie.to_numpy(), color=PRIMARIO, lw=1.6, zorder=2, label="Denuncias SIDPOL por mes")
+    estudio = [i for i, p in enumerate(serie.index) if p in (pd.Period("2026-05"), pd.Period("2026-06"))]
+    ax1.scatter(estudio, serie.iloc[estudio], s=46, color="#C55A11", zorder=3, label="Periodo del extracto CCO (may–jun 2026)")
+    etiquetas = [i for i, p in enumerate(serie.index) if p.month == 1]
+    ax1.set_xticks(etiquetas)
+    ax1.set_xticklabels([f"ene {serie.index[i].year}" for i in etiquetas], fontsize=8)
+    ax1.set_ylabel("Denuncias en San Juan de Miraflores")
+    ax1.set_title("a) Volumen mensual de denuncias", loc="left", fontsize=9.5, color=TEXTO)
+    ax1.legend(frameon=False, fontsize=7.5, loc="lower left")
+
+    anios = [2022, 2023, 2024, 2025, 2026]
+    cambios = [100 * (mensual[pd.Period(year=a, month=6, freq="M")] / mensual[pd.Period(year=a, month=5, freq="M")] - 1)
+               for a in anios]
+    nombres = [f"SIDPOL\n{a}" for a in anios] + ["CCO\n2026"]
+    valores = cambios + [cambio_cco]
+    colores = [TERCIARIO] * 4 + [PRIMARIO, "#C55A11"]
+    barras = ax2.bar(range(len(valores)), valores, color=colores, width=0.7)
+    for b, v in zip(barras, valores):
+        ax2.text(b.get_x() + b.get_width() / 2, v + (1 if v >= 0 else -1), f"{v:+.1f} %".replace(".", ","),
+                 ha="center", va="bottom" if v >= 0 else "top", fontsize=7.5)
+    ax2.axhline(0, color=GRIS, lw=0.8)
+    ax2.set_xticks(range(len(valores)))
+    ax2.set_xticklabels(nombres, fontsize=7.5)
+    ax2.set_ylabel("Cambio junio frente a mayo (%)")
+    ax2.set_ylim(-20, 24)
+    ax2.set_title("b) Cambio de junio respecto a mayo", loc="left", fontsize=9.5, color=TEXTO)
+    for ax in (ax1, ax2):
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.grid(axis="y", color="#EEEEEE", lw=0.6)
+        ax.set_axisbelow(True)
+    fig.tight_layout()
+    fig.savefig(SALIDA / "fig_sidpol_contraste.png", dpi=200, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+    z = {str(p): round((mensual[p] - media) / sd, 2) for p in (pd.Period("2026-05"), pd.Period("2026-06"))}
+    return round(media, 1), round(sd, 1), z, [round(c, 1) for c in cambios], round(cambio_cco, 1)
+
+
 if __name__ == "__main__":
     SALIDA.mkdir(parents=True, exist_ok=True)
     arquitectura()
     particion()
+    print("SIDPOL (media, sd, z, cambios jun/may, cambio CCO):", sidpol_representatividad())
     print("50 % en", round(concentracion(), 1), "% de microzonas")
     print("OK", sorted(p.name for p in SALIDA.glob("*.png")))
