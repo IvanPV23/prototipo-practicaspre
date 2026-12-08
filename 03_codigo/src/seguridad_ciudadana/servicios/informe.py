@@ -85,8 +85,9 @@ def _seccion_desempeno(metricas: dict[str, Any]) -> list[str]:
     return [
         "## 2. Comparación de modelos",
         "",
-        f"Criterio de selección: {metricas['criterio']}. La prueba se evaluó una sola vez con el modelo ya "
-        "elegido. Intervalos: bootstrap percentil del 95 % remuestreando días completos.",
+        f"Criterio de selección: {metricas['criterio']}. La prueba no intervino en la selección, "
+        "pero se leyó dos veces: antes (v1.0.0) y después (v1.1.0) de calibrar. "
+        "Intervalos: bootstrap percentil del 95 % remuestreando días completos.",
         "",
         *_tabla(
             [

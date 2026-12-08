@@ -22,7 +22,7 @@ Sistema v1.1.0 · modelo vigente: Regresión logística · fuente: extracto de i
 
 ## 2. Comparación de modelos
 
-Criterio de selección: Mejor Macro F1 en validación (entre los modelos de ML). La prueba se evaluó una sola vez con el modelo ya elegido. Intervalos: bootstrap percentil del 95 % remuestreando días completos.
+Criterio de selección: Mejor Macro F1 en validación (entre los modelos de ML). La prueba no intervino en la selección, pero se leyó dos veces: antes (v1.0.0) y después (v1.1.0) de calibrar. Intervalos: bootstrap percentil del 95 % remuestreando días completos.
 
 | Modelo | Macro F1 valid. | Macro F1 prueba | IC 95 % prueba | Exactitud prueba | F1 Bajo | F1 Medio | F1 Alto | % Alto predicho |
 |---|---|---|---|---|---|---|---|---|
@@ -79,7 +79,7 @@ Por el periodo corto, el contraste es descriptivo y exploratorio, como se plante
 
 *Al menos un modelo de ensamble (Random Forest o Gradient Boosting) obtiene en prueba un Macro F1 mayor que la regresión logística y que la línea base de persistencia.*
 
-Macro F1 en prueba (evaluación única, modelos ajustados con train y elegidos con valid): persistencia 0.432, regresión logística 0.435, Random Forest 0.448, Gradient Boosting 0.441. El mejor ensamble (Random Forest) supera a la regresión logística y a la persistencia. Exploratorio: 4 días de prueba (1 032 filas).
+Macro F1 en prueba (modelos ajustados con train y elegidos con valid): persistencia 0.432, regresión logística 0.435, Random Forest 0.448, Gradient Boosting 0.441. El mejor ensamble (Random Forest) supera a la regresión logística y a la persistencia. Exploratorio: 4 días de prueba (1 032 filas).
 
 **Cautela:** los intervalos del 95 % de Random Forest [0,422; 0,466] y de la persistencia [0,416; 0,452] se solapan. La hipótesis se sostiene en la cifra puntual, pero la diferencia no es concluyente con 4 días de prueba.
 

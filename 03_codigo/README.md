@@ -44,7 +44,7 @@ Para detener la app, use `Ctrl + C` en la terminal.
 | `python -m seguridad_ciudadana init-db` | Crea o actualiza el esquema SQLite (`data/seguridad.db`) |
 | `python -m seguridad_ciudadana ingestar` | Carga el CSV canónico de la Fase 1 y **verifica su sha256** contra el handoff |
 | `python -m seguridad_ciudadana construir` | Microzonas, observaciones microzona × fecha × turno (con ceros), objetivo y variables sin fuga |
-| `python -m seguridad_ciudadana entrenar` | Persistencia, regresión logística, Random Forest y Gradient Boosting; selección por validación, evaluación única en prueba y registro |
+| `python -m seguridad_ciudadana entrenar` | Persistencia, regresión logística, Random Forest y Gradient Boosting; selección por validación, evaluación en prueba y registro |
 | `python -m seguridad_ciudadana predecir` | Predicciones del modelo vigente para las fechas de prueba (demostración) y la fecha operativa (9 jun) |
 | `python -m seguridad_ciudadana priorizar` | R, G, F y P con los pesos por defecto |
 | `python -m seguridad_ciudadana todo` | Todo lo anterior en orden (idempotente) + `reportes/resultado_fase3.json` y `reportes/resultados_finales.md` |

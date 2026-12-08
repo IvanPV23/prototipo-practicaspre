@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generado": "2026-11-30T03:21:58-05:00",
+  "generado": "2026-12-07T22:03:36-05:00",
   "modelos": [
     {
       "nombre": "persistencia",
@@ -91,7 +91,7 @@
   "hipotesis": {
     "H1": {
       "resultado": "se_sostiene",
-      "evidencia": "Macro F1 en prueba (evaluación única, modelos ajustados con train y elegidos con valid): persistencia 0.432, regresión logística 0.435, Random Forest 0.448, Gradient Boosting 0.441. El mejor ensamble (Random Forest) supera a la regresión logística y a la persistencia. Exploratorio: 4 días de prueba (1 032 filas)."
+      "evidencia": "Macro F1 en prueba (modelos ajustados con train y elegidos con valid): persistencia 0.432, regresión logística 0.435, Random Forest 0.448, Gradient Boosting 0.441. El mejor ensamble (Random Forest) supera a la regresión logística y a la persistencia. Exploratorio: 4 días de prueba (1 032 filas)."
     },
     "HE1": {
       "resultado": "se_sostiene",

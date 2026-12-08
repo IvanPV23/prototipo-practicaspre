@@ -245,7 +245,7 @@ def _hipotesis(f1_test: dict[str, float], importancia: dict[str, Any], seleccion
     h1 = {
         "resultado": "se_sostiene" if supera else "no_se_sostiene",
         "evidencia": (
-            f"Macro F1 en prueba (evaluación única, modelos ajustados con train y elegidos con valid): "
+            f"Macro F1 en prueba (modelos ajustados con train y elegidos con valid): "
             f"persistencia {f1_test['persistencia']:.3f}, regresión logística {f1_test['regresion_logistica']:.3f}, "
             f"Random Forest {f1_test['random_forest']:.3f}, Gradient Boosting {f1_test['gradient_boosting']:.3f}. "
             f"El mejor ensamble ({NOMBRE_LEGIBLE_MODELO[mejor]}) "
@@ -333,7 +333,7 @@ def paso_entrenar(cfg: Config) -> dict:
         for n, r in ajustados.items()
     }
 
-    # 3) Evaluación única en prueba, después de cerrar la selección
+    # 3) Evaluación en prueba, después de cerrar la selección
     pred_test = {"persistencia": predecir_persistencia(partes["test"])}
     pred_test |= {n: r.estimador.predict(X["test"]) for n, r in ajustados.items()}
     for n, p in pred_test.items():
@@ -415,7 +415,7 @@ def _figuras(cfg: Config, metricas: dict, importancia: dict, seleccionado: str) 
         carpeta / "matrices_confusion_valid.png", fuente,
     )  # fmt: skip
     figuras.matrices_confusion(
-        {n: metricas[n]["test"] for n in MODELOS}, "Matrices de confusión en prueba (5–8 jun, evaluación única)",
+        {n: metricas[n]["test"] for n in MODELOS}, "Matrices de confusión en prueba (5–8 jun)",
         carpeta / "matrices_confusion_test.png", fuente,
     )  # fmt: skip
     for p, rotulo in (("valid", "validación"), ("test", "prueba")):
