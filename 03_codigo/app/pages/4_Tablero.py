@@ -94,7 +94,10 @@ mod["Macro F1 prueba"] = [fmt(v, 3) for v in mod.macro_f1_test]
 mod["Vigente"] = ["Sí" if v else "" for v in mod.vigente]
 st.dataframe(mod[["modelo", "Macro F1 validación", "Macro F1 prueba", "Vigente"]].rename(columns={"modelo": "Modelo"}),
              hide_index=True)  # fmt: skip
-st.caption("El modelo vigente se eligió con validación; prueba se evaluó una sola vez y se muestra para comparar (H1).")
+st.caption(
+    "El modelo vigente se eligió con validación; la prueba se leyó dos veces, antes y después de calibrar, "
+    "y se muestra para comparar (H1)."
+)
 
 m1, m2 = st.columns(2)
 with m1:

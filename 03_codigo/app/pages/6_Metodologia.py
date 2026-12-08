@@ -67,8 +67,8 @@ st.header("Partición temporal y métricas")
 p = m["particion"]
 st.markdown(
     f"Entrenamiento {p['train'][0]} → {p['train'][1]} · validación {p['valid'][0]} → {p['valid'][1]} · prueba "
-    f"{p['test'][0]} → {p['test'][1]}. Los hiperparámetros y el modelo se eligieron con validación; prueba se evaluó "
-    "una sola vez. Intervalos: bootstrap del 95 % remuestreando días completos."
+    f"{p['test'][0]} → {p['test'][1]}. Los hiperparámetros y el modelo se eligieron con validación; la prueba se leyó dos veces, "
+    "antes (v1.0.0) y después (v1.1.0) de calibrar. Intervalos: bootstrap del 95 % remuestreando días completos."
 )
 met = m["metricas"].copy()
 for col in ("macro_f1", "ic_inf", "ic_sup", "exactitud", "f1_Bajo", "f1_Medio", "f1_Alto"):
