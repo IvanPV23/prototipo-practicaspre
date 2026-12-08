@@ -85,8 +85,8 @@ Versión vigente: **v1.1.0, con calibración posterior** (ver la sección *Calib
   - Paquete Python por capas sobre SQLite, con 12 tablas y triggers que impiden asignar más recursos de los disponibles.
   - Línea de comandos `python -m seguridad_ciudadana`.
   - App Streamlit con 7 páginas: Inicio, Ranking, Mapa, Detalle, Tablero, Recursos y Metodología.
-  - 66 tests y 6 ADR.
-- **Verificación del orquestador:** pipeline completo OK, 66 de 66 tests, ruff limpio, y las 7 páginas cargan sin errores en el navegador.
+  - 75 tests y 7 ADR.
+- **Verificación del orquestador:** pipeline completo OK, 75 de 75 tests, ruff limpio, y las 7 páginas cargan sin errores en el navegador.
 
 Documentos: [README](../03_codigo/README.md), [model_card.md](../03_codigo/docs/model_card.md), [arquitectura.md](../03_codigo/docs/arquitectura.md).
 
