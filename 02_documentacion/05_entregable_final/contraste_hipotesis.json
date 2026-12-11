@@ -1,0 +1,91 @@
+{
+  "macro_f1_recalculado": {
+    "persistencia": 0.4318,
+    "regresion_logistica": 0.4349,
+    "random_forest": 0.448,
+    "gradient_boosting": 0.4412
+  },
+  "H1": {
+    "random_forest-persistencia": {
+      "diferencia": 0.0162,
+      "ic95_filas": [
+        -0.02,
+        0.0561
+      ],
+      "p_unilateral_filas": 0.209,
+      "ic95_dias": [
+        -0.0072,
+        0.0463
+      ],
+      "p_unilateral_dias": 0.203
+    },
+    "random_forest-regresion_logistica": {
+      "diferencia": 0.0131,
+      "ic95_filas": [
+        -0.0195,
+        0.0466
+      ],
+      "p_unilateral_filas": 0.2045,
+      "ic95_dias": [
+        -0.0015,
+        0.0304
+      ],
+      "p_unilateral_dias": 0.062
+    },
+    "gradient_boosting-persistencia": {
+      "diferencia": 0.0094,
+      "ic95_filas": [
+        -0.0347,
+        0.052
+      ],
+      "p_unilateral_filas": 0.333,
+      "ic95_dias": [
+        -0.012,
+        0.0477
+      ],
+      "p_unilateral_dias": 0.3155
+    },
+    "regresion_logistica-persistencia": {
+      "diferencia": 0.0031,
+      "ic95_filas": [
+        -0.0377,
+        0.0427
+      ],
+      "p_unilateral_filas": 0.4295,
+      "ic95_dias": [
+        -0.022,
+        0.0262
+      ],
+      "p_unilateral_dias": 0.3825
+    }
+  },
+  "HE1": {
+    "regresion_logistica": {
+      "historial": 0.1419,
+      "calendario": 0.0439,
+      "t": 22.12,
+      "p": 1.55e-23
+    },
+    "random_forest": {
+      "historial": 0.1395,
+      "calendario": 0.0145,
+      "t": 38.7,
+      "p": 3.36e-26
+    },
+    "gradient_boosting": {
+      "historial": 0.1223,
+      "calendario": 0.0322,
+      "t": 24.93,
+      "p": 3.78e-25
+    },
+    "repeticiones_supuestas": 20
+  },
+  "HE2": {
+    "celdas": 121,
+    "registros": 1602,
+    "chi2": 2929.7,
+    "gl": 120,
+    "p": 0.0,
+    "gini": 0.63
+  }
+}
