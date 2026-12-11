@@ -5,9 +5,9 @@ Prototipo local de **apoyo a la decisión de patrullaje**. A partir de las incid
 1. divide el distrito en **microzonas** de 500 m (86 activas);
 2. estima con aprendizaje automático el **nivel de incidencias registradas** (Bajo / Medio / Alto) por microzona y turno;
 3. ordena las microzonas por una **prioridad sugerida explicable** P = w1·R + w2·G + w3·F (nivel estimado, gravedad histórica y frecuencia reciente) con pesos ajustables;
-4. lo muestra en una **aplicación web local** con ranking, mapa, ficha de detalle, tablero, recursos (segundo nivel) y metodología.
+4. lo muestra en una **aplicación web local** con ranking, mapa, ficha de detalle, tablero y recursos (segundo nivel).
 
-> Los niveles reflejan incidencias registradas por el CCO en el periodo analizado, no delitos ni una condición permanente de la zona. Úselos como apoyo; la decisión final es del operador.
+Los niveles reflejan incidencias registradas por el CCO en el periodo analizado, no delitos ni una condición permanente de la zona: son un apoyo y la decisión final es del operador.
 
 ## Requisitos
 
@@ -55,8 +55,8 @@ Opciones: `--config RUTA` (otra configuración) y `-v` (log detallado).
 ### Tests y calidad
 
 ```powershell
-..\.venv\Scripts\python -m pytest        # 75 tests: esquema, ingesta, no fuga, partición, tabla, priorización,
-                                          # recursos, reproducibilidad, servicios, modelos, informe y las 7 páginas
+..\.venv\Scripts\python -m pytest        # 74 tests: esquema, ingesta, no fuga, partición, tabla, priorización,
+                                          # recursos, reproducibilidad, servicios, modelos, informe y las 6 páginas
 ..\.venv\Scripts\python -m ruff check .
 ```
 
@@ -73,10 +73,10 @@ Partición temporal: entrenamiento 22–31 may, validación 1–4 jun, prueba 5�
 | Random Forest | 0,477 | **0,448** | [0,422; 0,466] | 11,1 % |
 | Gradient Boosting | 0,475 | 0,441 | [0,416; 0,465] | 11,2 % |
 
-\* Modelos de ML: dejando un día fuera tras calibrar. \*\* Bootstrap remuestreando días completos (2 000 réplicas). Proporción de Alto observada en prueba: 13,8 %. Hay más detalle por clase, día y turno en `reportes/` y en la página Metodología.
+\* Modelos de ML: dejando un día fuera tras calibrar. \*\* Bootstrap remuestreando días completos (2 000 réplicas). Proporción de Alto observada en prueba: 13,8 %. Hay más detalle por clase, día y turno en `reportes/`.
 
 - **Calibración (v1.1.0):** sin calibrar, la regresión logística marcaba Alto en el 34,3 % de prueba, con un Macro F1 de 0,418. Calibrada marca un 22,5 % y obtiene 0,435, y sus probabilidades coinciden con las frecuencias observadas. La prueba ya se había leído una vez con v1.0.0, así que estas cifras son una segunda lectura (ver `docs/adr/0007-calibracion-posterior.md`).
-- **H1 (ensamble > regresión logística y > persistencia en prueba): se sostiene, débilmente.** Random Forest obtiene 0,448, frente a 0,435 y 0,432, pero los intervalos se solapan y la prueba son 4 días.
+- **H1 (ensamble > regresión logística y > persistencia en prueba): en la cifra puntual sí, pero no es significativa.** Random Forest obtiene 0,448, frente a 0,435 y 0,432, pero los intervalos se solapan y la prueba son 4 días. El contraste formal del informe final (bootstrap pareado, p = 0,21; ver `02_documentacion/05_entregable_final/contraste_hipotesis.py`) concluye que **H1 no se acepta**. El rótulo "Se sostiene" de `reportes/resultados_finales.md` es solo la lectura descriptiva de la cifra puntual.
 - **HE1 (historial más importante que calendario): se sostiene.** Al permutar el bloque de historial, el Macro F1 en validación cae 0,142, frente a 0,044 del calendario. Ocurre lo mismo en los tres modelos.
 - **HE2 (concentración espacial): se sostiene** (análisis de la Fase 2). El 14,0 % de las celdas acumula el 50 % de los registros (Gini 0,63), y el resultado se mantiene con otros tamaños de celda y entre periodos.
 - La reconstrucción coincide exactamente con la Fase 2: 2 580 incidencias limpias, 86 microzonas, 4 644 filas, la misma distribución de clases y persistencia con Macro F1 0,439 en validación.
@@ -89,7 +89,7 @@ Partición temporal: entrenamiento 22–31 may, validación 1–4 jun, prueba 5�
 ├── config/config.yaml        # rutas, microzona, partición, pesos, semillas, grillas
 ├── src/seguridad_ciudadana/  # paquete por capas (db, ingesta, espacial, features, modelos,
 │                             #   priorizacion, recursos, servicios) + CLI (__main__.py)
-├── app/                      # Streamlit: Inicio.py, pages/1..6, componentes/, tema.py
+├── app/                      # Streamlit: Inicio.py, pages/1..5, componentes/, tema.py
 ├── .streamlit/config.toml    # tema con los tokens del design system
 ├── data/                     # seguridad.db (se genera)
 ├── modelos/                  # artefactos .joblib versionados (se generan)
