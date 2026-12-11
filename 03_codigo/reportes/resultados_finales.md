@@ -166,4 +166,4 @@ Desde `03_codigo`, con el entorno virtual de la raíz:
 ..\.venv\Scripts\streamlit run app/Inicio.py          # aplicación web
 ```
 
-Pruebas automáticas: 75 de 75 pasan. El pipeline es determinista: una copia limpia del repositorio reproduce las mismas cifras.
+Pruebas automáticas: 74 de 74 pasan. El pipeline es determinista: una copia limpia del repositorio reproduce las mismas cifras.
