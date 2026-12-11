@@ -10,17 +10,24 @@ for _ruta in (_APP, _APP.parent / "src"):
 
 import folium
 import streamlit as st
-from componentes.avisos import aviso_uso_responsable, etiqueta_nivel, mostrar_error, sin_predicciones
-from componentes.contexto import TTL_CACHE_S, barra_lateral, config, configurar_pagina, servicios
+from componentes.avisos import etiqueta_nivel, mostrar_error, sin_predicciones, tabla_html
+from componentes.contexto import (
+    TTL_CACHE_S,
+    barra_lateral,
+    config,
+    configurar_pagina,
+    encabezado,
+    panel,
+    ranking_df,
+    servicios,
+)
 from streamlit_folium import st_folium
 from tema import COLOR, NIVEL_COLOR, OPACIDAD_MICROZONA
 
-from seguridad_ciudadana.formato import fecha_larga, fmt
 from seguridad_ciudadana.servicios.priorizacion import SinPredicciones
 
 TOP_ETIQUETAS = 10
 ATRIBUCION_OSM = '© <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>'
-ATRIBUCION_TEXTO = "© colaboradores de OpenStreetMap"
 ALTO_MAPA_PX = 620
 ZOOM_INICIAL = 13
 OPACIDAD_SIN_DATOS = 0.2
@@ -28,8 +35,7 @@ OPACIDAD_SIN_DATOS = 0.2
 configurar_pagina("Mapa")
 sel = barra_lateral()
 cfg = config()
-st.title("Mapa de nivel estimado por microzona")
-st.caption(f"{fecha_larga(sel.fecha)} · turno {sel.turno}")
+encabezado("Mapa de microzonas", "Nivel de incidencias estimado para cada zona del distrito", sel)
 
 
 @st.cache_data(ttl=TTL_CACHE_S, show_spinner="Preparando el mapa…")
@@ -51,7 +57,7 @@ except Exception as error:  # noqa: BLE001
     mostrar_error("No se pudo preparar el mapa.", error)
     st.stop()
 
-mostrar_puntos = st.toggle("Incidencias históricas (puntos)", value=False,
+mostrar_puntos = st.toggle("Mostrar incidencias recientes", value=False,
                            help=f"Incidencias registradas en los {cfg.app['dias_puntos_mapa']} días anteriores a la fecha.")  # fmt: skip
 
 
@@ -69,7 +75,7 @@ mapa = folium.Map(location=centro, zoom_start=13, tiles=None, control_scale=True
 lats = [f["centro"][0] for f in capa["features"]]
 lons = [f["centro"][1] for f in capa["features"]]
 mapa.fit_bounds([[min(lats), min(lons)], [max(lats), max(lons)]])  # encuadre al distrito
-folium.TileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", attr=ATRIBUCION_OSM, name="OpenStreetMap",
+folium.TileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", attr=ATRIBUCION_OSM, name="Mapa base",
                  max_zoom=19).add_to(mapa)  # fmt: skip
 folium.GeoJson(limite(), name="Límite distrital", style_function=lambda _: {"color": COLOR["primario"], "weight": 2.5,
                "fillOpacity": 0}).add_to(mapa)  # fmt: skip
@@ -79,7 +85,7 @@ folium.GeoJson(
     geo, name="Microzonas", style_function=estilo,
     highlight_function=lambda _: {"weight": 2.5, "color": COLOR["primario"]},
     tooltip=folium.GeoJsonTooltip(fields=["id", "nivel", "p_texto", "sector"],
-                                  aliases=["Microzona", "Nivel estimado", "Prioridad P", "Sector"]),
+                                  aliases=["Microzona", "Nivel estimado", "Prioridad", "Sector"]),
 ).add_to(mapa)  # fmt: skip
 for f in capa["features"]:
     pos = f["properties"].get("posicion")
@@ -100,36 +106,37 @@ if mostrar_puntos:
                             tooltip=f"{p.fecha} · {p.turno} · {p.tipo_corto}").add_to(grupo)  # fmt: skip
     grupo.add_to(mapa)
 
-salida = st_folium(
-    mapa, height=ALTO_MAPA_PX, use_container_width=True, returned_objects=["last_active_drawing"],
-    center=centro, zoom=ZOOM_INICIAL, key="mapa_microzonas",
-)  # fmt: skip
-st.caption(f"Mapa base: {ATRIBUCION_TEXTO} (openstreetmap.org/copyright). Límite distrital: INEI.")
+col_mapa, col_panel = st.columns([5, 3])
+with col_mapa:
+    salida = st_folium(
+        mapa, height=ALTO_MAPA_PX, use_container_width=True, returned_objects=["last_active_drawing"],
+        center=centro, zoom=ZOOM_INICIAL, key="mapa_microzonas",
+    )  # fmt: skip
 
-leyenda = (
-    "".join(f'<span class="caja" style="background:{NIVEL_COLOR[n]}"></span>{n}' for n in ("Bajo", "Medio", "Alto"))
-    + f'<span class="caja" style="background:{COLOR["sin_datos"]}"></span>Sin registros en el periodo'
-)
-st.markdown(f'<div class="leyenda"><strong>Nivel estimado:</strong>{leyenda} · Los números indican las '
-            f'{TOP_ETIQUETAS} primeras posiciones del ranking.</div>', unsafe_allow_html=True)  # fmt: skip
+with col_panel:
+    with panel("mapa_leyenda"):
+        st.markdown("### Nivel estimado")
+        cajas = [(NIVEL_COLOR["Alto"], "Alto: 2 o más incidencias"), (NIVEL_COLOR["Medio"], "Medio: 1 incidencia"),
+                 (NIVEL_COLOR["Bajo"], "Bajo: ninguna incidencia"), (COLOR["sin_datos"], "Sin registros")]  # fmt: skip
+        filas = "".join(f'<div><i style="background:{c}"></i>{t}</div>' for c, t in cajas)
+        st.markdown(f'<div class="leyenda">{filas}</div>', unsafe_allow_html=True)
 
-elegida = (salida or {}).get("last_active_drawing") or {}
-props = elegida.get("properties") or {}
-if props.get("id", "").startswith(cfg.microzona["prefijo_activa"]):
-    st.session_state["microzona_sel"] = props["id"]
-    st.markdown(
-        f"Seleccionada: **{props['id']}** · {props.get('sector')} · {etiqueta_nivel(props.get('nivel'))} · "
-        f"P = {props.get('p_texto')}",
-        unsafe_allow_html=True,
-    )
-    if st.button("Ver detalle", type="primary"):
-        st.switch_page("pages/3_Detalle_de_microzona.py")
-elif props:
-    st.info("Esa celda no tuvo registros en entrenamiento; no tiene estimación.")
-else:
-    st.caption("Haga clic en una microzona para seleccionarla y abrir su ficha.")
-
-n_alto = sum(1 for f in capa["features"] if f["properties"]["nivel"] == "Alto")
-n_activas = sum(1 for f in capa["features"] if f["properties"]["activa"])
-st.caption(f"Resumen: {fmt(n_alto)} microzonas en nivel estimado Alto de {fmt(n_activas)} evaluadas.")
-aviso_uso_responsable()
+    elegida = (salida or {}).get("last_active_drawing") or {}
+    props = elegida.get("properties") or {}
+    with panel("mapa_seleccion"):
+        if props.get("id", "").startswith(cfg.microzona["prefijo_activa"]):
+            st.session_state["microzona_sel"] = props["id"]
+            st.markdown(f"### {props['id']}")
+            st.markdown(
+                f"{props.get('sector')} · {etiqueta_nivel(props.get('nivel'))} · Prioridad {props.get('p_texto')}",
+                unsafe_allow_html=True,
+            )
+            if st.button("Ver detalle", type="primary"):
+                st.switch_page("pages/3_Detalle_de_microzona.py")
+        elif props:
+            st.caption("Esa celda no tiene registros suficientes para una estimación.")
+        else:
+            st.markdown("### Zonas prioritarias")
+            principales = ranking_df(sel.fecha, sel.turno, sel.pesos_tupla).head(5)
+            st.markdown(tabla_html(principales), unsafe_allow_html=True)
+            st.caption("Haga clic en una microzona del mapa para ver sus datos.")

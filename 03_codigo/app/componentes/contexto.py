@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 import traceback
 from dataclasses import dataclass
 
@@ -11,7 +12,7 @@ from tema import COMPONENTE_NOMBRE, CSS, registrar_plantilla
 from componentes.avisos import mostrar_error, sin_base_de_datos
 from seguridad_ciudadana.config import Config, cargar_config
 from seguridad_ciudadana.dominio import TURNOS
-from seguridad_ciudadana.formato import fecha_larga, fmt
+from seguridad_ciudadana.formato import fecha_larga
 from seguridad_ciudadana.priorizacion.calculo import normalizar_pesos
 from seguridad_ciudadana.servicios.consultas import ServicioConsultas
 from seguridad_ciudadana.servicios.priorizacion import ServicioPriorizacion
@@ -44,9 +45,23 @@ def servicios() -> tuple[ServicioConsultas, ServicioPriorizacion, ServicioRecurs
 
 
 def configurar_pagina(titulo: str) -> None:
-    st.set_page_config(page_title=f"{titulo} · Priorización preventiva", page_icon="🗺️", layout="wide")
+    st.set_page_config(page_title=f"{titulo} · Priorización preventiva", page_icon=":material/shield:", layout="wide")
     registrar_plantilla()
     st.markdown(CSS, unsafe_allow_html=True)
+
+
+def encabezado(titulo: str, descripcion: str, sel: Seleccion | None = None) -> None:
+    """Título de página con su descripción y, si aplica, la fecha y el turno que se están viendo."""
+    momento = "" if sel is None else f'<div class="momento">{fecha_larga(sel.fecha)} · Turno {sel.turno.lower()}</div>'
+    st.markdown(
+        f'<div class="encabezado"><div><h1>{html.escape(titulo)}</h1><p>{html.escape(descripcion)}</p></div>{momento}</div>',
+        unsafe_allow_html=True,
+    )
+
+
+def panel(clave: str):
+    """Contenedor blanco con borde (estilo .st-key-panel_* de tema.CSS)."""
+    return st.container(key=f"panel_{clave}")
 
 
 def verificar_estado() -> bool:
@@ -80,7 +95,7 @@ def _restablecer_pesos() -> None:
 
 
 def barra_lateral() -> Seleccion:
-    """Controles globales del diseño §2: fecha, turno, pesos y pie con corte de datos y modelo vigente."""
+    """Controles globales: fecha, turno, criterios de prioridad y fecha de corte de los datos."""
     verificar_estado()
     cfg = config()
     consultas = servicios()[0]
@@ -98,29 +113,21 @@ def barra_lateral() -> Seleccion:
         st.markdown("### Planificación")
 
         def rotulo(f: str) -> str:
-            tipo = "próximo día (operativa)" if f == meta.fecha_operativa else "demostración con datos de prueba"
-            return f"{fecha_larga(f)} · {tipo}"
+            return f"{fecha_larga(f)} (próximo día)" if f == meta.fecha_operativa else fecha_larga(f)
 
-        st.selectbox("Fecha objetivo", list(fechas), key="fecha_sel", format_func=rotulo,
-                     help="Solo se listan fechas con estimaciones del modelo vigente.")  # fmt: skip
+        st.selectbox("Fecha", list(fechas), key="fecha_sel", format_func=rotulo)
         st.selectbox("Turno", list(TURNOS), key="turno_sel")
-        st.markdown("**Pesos de la prioridad sugerida**")
-        for k, comp in zip(CLAVES_PESO, ("R", "G", "F")):
-            st.slider(f"{k} · {COMPONENTE_NOMBRE[comp]}", 0.0, 1.0, step=0.05, key=k)
-        crudos = {k: float(st.session_state[k]) for k in CLAVES_PESO}
-        if sum(crudos.values()) <= 0:
-            st.warning("Todos los pesos están en 0; se usan los valores por defecto.")
-            pesos = meta.pesos_por_defecto
-        else:
-            pesos = normalizar_pesos(crudos)
-        st.caption("Pesos normalizados (suman 1): " + " · ".join(f"{k} = {fmt(v, 2)}" for k, v in pesos.items()))
-        st.button("Restablecer pesos", on_click=_restablecer_pesos, width="stretch")
-        st.divider()
-        f1 = "—" if meta.macro_f1_test is None else fmt(meta.macro_f1_test, 3)
-        st.caption(
-            f"Datos hasta: {fecha_larga(meta.fecha_corte_datos)} · Modelo: {meta.modelo_nombre_legible} "
-            f"v{meta.modelo_version} · Macro F1 (prueba): {f1}"
-        )
+        with st.expander("Criterios de prioridad"):
+            for k, comp in zip(CLAVES_PESO, ("R", "G", "F")):
+                st.slider(COMPONENTE_NOMBRE[comp], 0.0, 1.0, step=0.05, key=k)
+            crudos = {k: float(st.session_state[k]) for k in CLAVES_PESO}
+            if sum(crudos.values()) <= 0:
+                st.warning("Todos los criterios están en 0; se usan los valores por defecto.")
+                pesos = meta.pesos_por_defecto
+            else:
+                pesos = normalizar_pesos(crudos)
+            st.button("Restablecer", on_click=_restablecer_pesos, width="stretch")
+        st.caption(f"Datos del CCO hasta el {fecha_larga(meta.fecha_corte_datos)}")
     return Seleccion(st.session_state["fecha_sel"], st.session_state["turno_sel"], pesos)
 
 

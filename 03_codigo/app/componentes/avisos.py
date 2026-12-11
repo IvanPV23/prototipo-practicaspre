@@ -1,17 +1,15 @@
-"""Avisos y estados de interfaz (§3.7) con el microcopy del diseño (§4.6)."""
+"""Avisos, estados y fragmentos de interfaz."""
 
 from __future__ import annotations
 
 import html
 import traceback
 
+import pandas as pd
 import streamlit as st
-from tema import AVISO, NIVEL_COLOR, NIVEL_TEXTO
+from tema import NIVEL_SUAVE
 
-
-def aviso_uso_responsable(compacto: bool = False) -> None:
-    texto = AVISO if not compacto else f"ℹ️ {AVISO}"
-    st.markdown(f'<div class="aviso" role="note">{html.escape(texto)}</div>', unsafe_allow_html=True)
+from seguridad_ciudadana.formato import fmt
 
 
 def sin_base_de_datos(mensaje: str, comando: str) -> None:
@@ -37,6 +35,19 @@ def mostrar_error(mensaje: str, error: BaseException) -> None:
 
 def etiqueta_nivel(nivel: str | None) -> str:
     """Nivel siempre como texto + color (nunca solo color)."""
-    if nivel not in NIVEL_COLOR:
-        return '<span class="nivel" style="background:#D9D9D9;color:#1A1A1A">Sin estimación</span>'
-    return f'<span class="nivel" style="background:{NIVEL_COLOR[nivel]};color:{NIVEL_TEXTO[nivel]}">{nivel}</span>'
+    fondo, texto = NIVEL_SUAVE.get(nivel or "", ("#D9D9D9", "#1B2733"))
+    return f'<span class="nivel" style="background:{fondo};color:{texto}">{nivel or "Sin estimación"}</span>'
+
+
+def tabla_html(df: pd.DataFrame) -> str:
+    """Lista corta de microzonas priorizadas: posición, zona, sector, nivel y prioridad."""
+    filas = "".join(
+        f'<tr><td class="num">{f.posicion}</td><td><strong>{html.escape(f.microzona_id)}</strong></td>'
+        f"<td>{html.escape(f.sector)}</td><td>{etiqueta_nivel(f.nivel)}</td>"
+        f'<td class="num">{fmt(f.p, 2)}</td></tr>'
+        for f in df.itertuples(index=False)
+    )
+    return (
+        '<table class="lista"><thead><tr><th class="num">#</th><th>Microzona</th><th>Sector</th>'
+        f'<th>Nivel</th><th class="num">Prioridad</th></tr></thead><tbody>{filas}</tbody></table>'
+    )

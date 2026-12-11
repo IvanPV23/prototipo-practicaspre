@@ -1,11 +1,22 @@
-# Tema con los tokens del design system (§4.1)
+# Tema institucional: azul marino, superficies claras y titulares con serifa
 [theme]
 base = "light"
-primaryColor = "#1F4E79"
+primaryColor = "#24588F"
 backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F3F5F8"
-textColor = "#1A1A1A"
-font = "sans serif"
+secondaryBackgroundColor = "#F3F6F9"
+textColor = "#1B2733"
+borderColor = "#D8DFE6"
+font = "sans-serif"
+headingFont = "serif"
+baseRadius = "6px"
+showWidgetBorder = true
+
+[theme.sidebar]
+backgroundColor = "#12304F"
+secondaryBackgroundColor = "#1C4066"
+textColor = "#EAF0F6"
+primaryColor = "#8FB8E0"
+borderColor = "#34587F"
 
 [server]
 headless = true
